@@ -137,7 +137,7 @@ const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () =
 async function rFoto() {
   await intro(2, 'Fotoronde', 'Een foto wordt langzaam scherp. Typ wat of wie je ziet. Hoe sneller je team het weet, hoe meer seconden!'); Snd.music('denk');
   const Q = draw('foto', Math.min(VRAGEN.foto.length, kort() ? 5 : 8)); let nr = 0;
-  for (const [file, ...ok] of Q) { const im = await loadImg('../media/' + file); nr++; if (!im) continue; const mode = ['blok', 'zoom', 'tegel'][nr % 3], T = 26;
+  for (const [file, ...ok] of Q) { const im = await loadImg('../../media/' + file); nr++; if (!im) continue; const mode = ['blok', 'zoom', 'tegel'][nr % 3], T = 26;
     screen(`<canvas class="foto" width="1280" height="720"></canvas><div class="klok"><i></i></div><div class="ant" hidden></div>`); const c = $('.foto'), g = c.getContext('2d'), low = document.createElement('canvas'), lg = low.getContext('2d'), order = shuffle([...Array(40).keys()]);
     const s = Math.max(1280 / im.width, 720 / im.height), sw = 1280 / s, sh = 720 / s, sx = (im.width - sw) / 2, sy = (im.height - sh) / 2;
     const paint = k => { // k: 0 verborgen, 1 scherp
@@ -178,7 +178,7 @@ async function rKart() {
 }
 async function rFilm() {
   await intro(6, 'Videoronde', 'Kijk heel goed naar het filmpje. Daarna volgen drie vragen over wat je zag. Onthoud alles!');
-  for (const F of draw('film', kort() ? 2 : 3)) { Snd.music(null); waitView(F.titel, 'Kijk goed naar het filmpje!'); hush(); screen(`<video class="foto film" playsinline preload="auto" src="../media/${F.src}"></video><p class="weet">Uit de film ${F.bron}</p>`); const v = $('video'); v.muted = G.muted; let stop = false; v.onended = v.onerror = () => stop = true; try { await v.play(); } catch { v.muted = true; try { await v.play(); } catch { stop = true; } }
+  for (const F of draw('film', kort() ? 2 : 3)) { Snd.music(null); waitView(F.titel, 'Kijk goed naar het filmpje!'); hush(); screen(`<video class="foto film" playsinline preload="auto" src="../../media/${F.src}"></video><p class="weet">Uit de film ${F.bron}</p>`); const v = $('video'); v.muted = G.muted; let stop = false; v.onended = v.onerror = () => stop = true; try { await v.play(); } catch { v.muted = true; try { await v.play(); } catch { stop = true; } }
     if (SPEED > 1) v.playbackRate = Math.min(8, SPEED); await wait(70000, { can: true, until: () => { if (paused && !v.paused) v.pause(); if (!paused && v.paused && !v.ended && !stop) v.play().catch(() => {}); return stop; } }); v.pause(); Snd.music('denk'); let i = 0; for (const q of F.v) await mc(q, { base: 10, time: 14, kop: `${F.titel}: vraag ${++i}` }); }
 }
 async function rFinale() {

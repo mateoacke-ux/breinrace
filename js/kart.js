@@ -82,7 +82,7 @@ const Kart = (() => {
 
   /* ---------- modellen uit Blender (map blender/) ---------- */
   const MOD = {}; let laden = null;
-  const load = () => laden || (laden = Promise.all(['eiland', 'kart', 'dingen'].map(n => new Promise(r => { try { new window.GLTFLoader().load('../models/' + n + '.glb', g => { MOD[n] = g.scene; r(); }, undefined, () => r()); } catch { r(); } }))));
+  const load = () => laden || (laden = Promise.all(['eiland', 'kart', 'dingen'].map(n => new Promise(r => { try { new window.GLTFLoader().load('../../models/' + n + '.glb', g => { MOD[n] = g.scene; r(); }, undefined, () => r()); } catch { r(); } }))));
 
   /* ---------- beeld ---------- */
   function build(S, avatarSVG) {
