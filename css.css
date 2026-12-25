@@ -1,0 +1,142 @@
+@font-face{font-family:"Lilita One";src:url(vendor/lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:700;src:url(vendor/nunito-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:900;src:url(vendor/nunito-900.woff2) format("woff2");font-display:swap}
+:root{--ink:#14123a;--bg:#2f49f5;--bg2:#4560ff;--sun:#ffd31a;--red:#ff5a4e;--ok:#19c37d;--paper:#fff;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:Nunito,system-ui,sans-serif;font-weight:700;color:var(--ink);background:var(--bg);overflow:hidden;transition:background .6s}
+h1,h2,.d,button{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+button{border:0;color:inherit;cursor:pointer;font-size:1.3rem;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.av{display:block;overflow:visible}
+.start{height:100%;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center;color:#fff;background:repeating-conic-gradient(from 0deg at 50% 60%,var(--bg) 0 12deg,var(--bg2) 12deg 24deg)}
+.start h1{font-size:clamp(56px,14vw,130px);color:var(--sun);text-shadow:0 .06em 0 var(--ink)}
+.start p{font-size:20px;margin:0;max-width:34ch}.start .av{width:92px}.start .rij{display:flex;gap:6px}
+.start a{display:block;text-decoration:none;width:min(340px,80vw);padding:20px;border-radius:22px;font:400 26px "Lilita One",sans-serif;background:var(--sun);color:var(--ink);box-shadow:0 7px 0 var(--ink)}.start a+a{background:#fff}
+
+/* ================= TV ================= */
+html.tv{font-size:min(1vw,1.78vh)}
+.tv body{display:grid;grid-template-rows:minmax(0,1fr) auto;isolation:isolate}
+.tv body.r0{--bg:#2f49f5;--bg2:#4560ff}.tv body.r1{--bg:#ff5a4e;--bg2:#ff7061}.tv body.r2{--bg:#12a5ea;--bg2:#2db7f7}.tv body.r3{--bg:#13b07d;--bg2:#22c08c}.tv body.r4{--bg:#ffb81f;--bg2:#ffc53d}.tv body.r5{--bg:#ff5fa8;--bg2:#ff77b7}.tv body.r6{--bg:#7a3ff2;--bg2:#8c55fb}.tv body.r7{--bg:#c81d3a;--bg2:#dc2c4a}
+#stage{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg);transition:background .6s}
+#stage:before{content:"";position:absolute;left:50%;top:44%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(var(--bg2) 0 10deg,transparent 10deg 20deg);animation:spin 90s linear infinite}
+#stage:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-16rem;height:31rem;border-radius:50%;background:var(--ink)}
+.lamp{position:absolute;top:-3rem;width:9rem;height:7rem;background:var(--ink);border-radius:1.2rem 1.2rem 3rem 3rem;transform-origin:50% 0;animation:sway 7s ease-in-out infinite alternate}
+.lamp:after{content:"";position:absolute;top:90%;left:50%;width:34rem;height:60rem;margin-left:-17rem;background:linear-gradient(#fff5,#fff0 85%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes sway{from{rotate:-14deg}to{rotate:14deg}}
+@keyframes in{from{opacity:0;transform:translateY(3rem) scale(.9)}}@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.12)}}@keyframes hop{50%{transform:translateY(-14%) scale(.97,1.04)}}
+#main{position:relative;display:grid;place-items:center;padding:3rem 4rem 1rem;color:#fff;text-align:center;min-height:0}
+.panel{animation:in .5s cubic-bezier(.2,1.4,.4,1) both;width:100%;display:grid;justify-items:center;gap:1.6rem}
+.card{background:var(--paper);color:var(--ink);border-radius:2.4rem;box-shadow:0 .8rem 0 var(--ink);padding:2rem 3rem}
+#top{position:fixed;top:1.4rem;right:1.6rem;display:flex;gap:.8rem;z-index:30}
+#top button{height:3.4rem;padding:0 1.3rem;border-radius:1.2rem;background:#fff;box-shadow:0 .3rem 0 var(--ink);font-size:1.4rem}
+#kode{position:fixed;top:1.4rem;left:1.8rem;z-index:30;background:var(--ink);color:#fff;border-radius:1.2rem;padding:.7rem 1.3rem;font-size:1.3rem}#kode b{font:400 1.7rem "Lilita One";color:var(--sun);letter-spacing:.12em}
+/* presentator */
+#bot{position:fixed;left:1.6rem;bottom:13.5rem;display:flex;align-items:flex-end;z-index:20;transition:transform .5s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+#bot.weg{transform:translateX(-120%)}#bot svg{width:11rem;flex:none}#bot.praat .mond{animation:praat .22s infinite alternate}#bot.praat svg{animation:hop .6s infinite}
+@keyframes praat{to{transform:scaleY(.25)}}.mond{transform-box:fill-box;transform-origin:center}
+#zeg{background:#fff;color:var(--ink);font-size:1.7rem;line-height:1.25;border-radius:1.8rem 1.8rem 1.8rem .3rem;padding:1rem 1.6rem;margin:0 0 5rem .4rem;max-width:32rem;box-shadow:0 .5rem 0 var(--ink);transform-origin:0 100%;animation:pop .35s both}#zeg:empty{display:none}
+/* desks met seconden */
+#desks{display:flex;justify-content:center;gap:1.6rem;padding:0 2rem;height:12.5rem;align-items:flex-end;position:relative}
+.desk{position:relative;width:min(22rem,calc((100vw - 6rem)/var(--n,3) - 1.6rem));transition:opacity .4s,transform .4s}
+.desk .crew{display:flex;justify-content:center;height:5rem;margin-bottom:-1rem}.desk .crew .av{width:5.2rem;margin:0 -.35rem}.desk .crew .off{opacity:.35}
+.desk .front{position:relative;background:var(--c);border-radius:1.4rem 1.4rem 0 0;padding:.7rem 1rem .9rem;height:8.5rem;border:.35rem solid var(--ink);border-bottom:0;text-align:center}
+.desk .front:after{content:"";position:absolute;inset:auto 0 0;height:1.4rem;background:var(--ink);opacity:.16}
+.desk .sec{font:400 4rem/1 "Lilita One";display:block;font-variant-numeric:tabular-nums}.desk .tn{display:block;font-size:1.45rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk.lead .front{box-shadow:0 0 0 .35rem var(--sun)}.desk.dood{opacity:.35;transform:translateY(3rem)}.desk.klaar .crew .av{animation:hop .5s infinite}
+.plus{position:absolute;left:50%;top:-2rem;translate:-50%;font:400 3.4rem "Lilita One";color:#fff;-webkit-text-stroke:.5rem var(--ink);paint-order:stroke fill;animation:plus 1.8s both;z-index:5;white-space:nowrap}.plus.min{color:#ffb3ac}
+@keyframes plus{0%{transform:scale(0)}20%{transform:scale(1.25)}70%{opacity:1}to{transform:translateY(-7rem);opacity:0}}
+.race #desks,.race #kode,.race #bot{display:none}.race #main{padding:0;grid-row:1/3}
+.race #stage{display:none}
+/* titel + lobby */
+.logo{font-size:12rem;color:var(--sun);text-shadow:0 .8rem 0 var(--ink);display:flex;line-height:.9}.logo span{display:inline-block;animation:hop 1.6s infinite;animation-delay:calc(var(--i)*.09s)}
+.lead2{font-size:2.2rem;margin:0}
+.big{font-size:3rem;padding:1.6rem 4rem;border-radius:2rem;background:var(--sun);color:var(--ink);box-shadow:0 .8rem 0 var(--ink)}.big:hover{transform:translateY(.2rem);box-shadow:0 .6rem 0 var(--ink)}.big.wit{background:#fff;font-size:2rem;padding:1.2rem 2.4rem}
+.lob{display:grid;grid-template-columns:27rem minmax(0,1fr);gap:3rem;width:100%;align-items:center}
+.join{display:grid;gap:.8rem;justify-items:center;font-size:1.5rem}.join svg{width:15rem;height:15rem;display:block}.join .code{font:400 6.2rem/1 "Lilita One";letter-spacing:.08em;color:var(--red);margin-right:-.08em}.join p{margin:0;overflow-wrap:anywhere}.join .url{font-weight:900}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1.4rem;text-align:left}
+.team{background:var(--c);color:var(--ink);border:.35rem solid var(--ink);border-radius:1.8rem;padding:1.2rem;animation:pop .4s}.team h2{font-size:2rem;margin-bottom:.6rem;overflow-wrap:anywhere}
+.lid{display:inline-grid;justify-items:center;width:6.8rem;font-size:1.25rem;font-weight:900;animation:pop .4s}.lid .av{width:5.2rem}.lid.off{opacity:.4}.lid span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.los{min-height:9rem}.hint{font-size:2rem;margin:0 0 1rem}
+/* ronde-intro */
+.ri h1{font-size:8.5rem;color:#fff;text-shadow:0 .7rem 0 var(--ink)}.ri .nr{font:400 2.4rem "Lilita One";background:var(--ink);color:var(--sun);padding:.7rem 2rem;border-radius:9rem}.ri p{font-size:2.4rem;margin:0;max-width:44rem;line-height:1.3}
+/* vragen */
+.q{font:400 3.5rem/1.15 "Lilita One";max-width:78rem;text-wrap:balance}.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;width:min(82rem,100%)}
+.opt{display:flex;align-items:center;gap:1.4rem;text-align:left;font-size:2.3rem;font-weight:900;padding:1.1rem 1.6rem;border-radius:1.6rem;background:var(--k);color:var(--ink);border:.35rem solid var(--ink);animation:in .4s both;animation-delay:calc(var(--i)*.09s);transition:opacity .3s,transform .3s}
+.opt b{font:400 2.2rem/3.6rem "Lilita One";flex:none;width:3.6rem;height:3.6rem;text-align:center;border-radius:50%;background:var(--ink);color:#fff}.opt .wie{margin-left:auto;display:flex}.opt .wie .av{width:3rem;margin-left:-.6rem;animation:pop .3s both}
+.reveal .opt{opacity:.35}.reveal .opt.ja{opacity:1;transform:scale(1.05);background:var(--ok);color:var(--ink)}
+.weet{font-size:1.9rem;min-height:2.6rem;margin:0}.dub{background:var(--sun);color:var(--ink);font:400 1.7rem "Lilita One";border-radius:9rem;padding:.4rem 1.4rem}
+.klok{position:relative;width:min(60rem,80%);height:1.7rem;border-radius:2rem;background:var(--ink);padding:.35rem}.klok i{display:block;height:100%;border-radius:2rem;background:var(--sun);width:100%}.klok.nood i{background:var(--red)}
+.foto{width:min(74rem,100%);aspect-ratio:16/9;max-height:calc(100vh - 27rem);border-radius:2rem;border:.6rem solid #fff;box-shadow:0 .8rem 0 var(--ink);background:var(--ink);display:block}
+.ant{font:400 4.2rem/1.1 "Lilita One";color:var(--sun);text-shadow:0 .35rem 0 var(--ink);animation:pop .4s both}
+.film{width:auto;max-width:100%;height:calc(100vh - 21rem);aspect-ratio:16/9;object-fit:cover}
+.woorden{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;width:min(70rem,100%)}.woord{font:400 2.6rem "Lilita One";padding:1.2rem;border-radius:1.4rem;background:#0003;color:#fff;border:.35rem dashed #fff8}.woord.op{background:#fff;color:var(--ink);border:.35rem solid var(--ink);animation:pop .4s}.woord.van{background:var(--c)}
+.woord small{font:900 1.3rem Nunito;display:block}.woorden.vijf{grid-template-columns:repeat(6,1fr)}.woorden.vijf .woord{grid-column:span 2}.woorden.vijf .woord:nth-child(4){grid-column:2/4}
+.puz{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;width:min(84rem,100%)}.puz div{font:400 2rem/1.05 "Lilita One";min-height:6.2rem;display:grid;place-content:center;background:#fff;color:var(--ink);border-radius:1.2rem;border:.35rem solid var(--ink);padding:.4rem;transition:background .4s;animation:in .4s both;animation-delay:calc(var(--i)*.04s)}
+.voort{display:flex;gap:1.6rem;justify-content:center;font-size:1.7rem;font-weight:900;flex-wrap:wrap}.voort span{background:var(--c);color:var(--ink);border:.3rem solid var(--ink);border-radius:9rem;padding:.4rem 1.3rem}
+.tel{font:400 22rem/1 "Lilita One";color:var(--sun);text-shadow:0 1rem 0 var(--ink);animation:pop .4s both}
+/* race */
+#race{position:fixed;inset:0;background:var(--ink)}#race>canvas:first-child{width:100%;height:100%;display:block}.kh{position:absolute;inset:0}
+.kv{position:relative;border:.3rem solid var(--ink);box-shadow:inset 0 0 0 .4rem var(--c);overflow:hidden;color:#fff;text-align:left}.kv.all{box-shadow:none}
+.kv .pl{position:absolute;left:1.4rem;bottom:.6rem;font:400 5rem "Lilita One";color:var(--sun);-webkit-text-stroke:.7rem var(--ink);paint-order:stroke fill}.kv .nm{position:absolute;left:1.2rem;top:1.1rem;background:var(--c);color:var(--ink);font-weight:900;font-size:1.5rem;border-radius:9rem;padding:.2rem 1.1rem}.kv .lp{position:absolute;right:1.2rem;top:1.1rem;background:var(--ink);font-weight:900;font-size:1.4rem;border-radius:9rem;padding:.3rem 1.1rem}
+.kv .it{position:absolute;right:1.2rem;bottom:1.2rem;width:6rem;height:6rem;border-radius:1.3rem;background:#fffc;border:.35rem solid var(--ink)}.kv .it:empty{display:none}.kv .it svg{width:100%}
+.kv .ms{position:absolute;left:0;right:0;top:30%;text-align:center;font:400 4rem "Lilita One";color:#fff;-webkit-text-stroke:.7rem var(--ink);paint-order:stroke fill;opacity:0}.kv .ms.on{animation:ms 1.5s}@keyframes ms{0%{opacity:0;transform:scale(.3)}15%,75%{opacity:1;transform:none}to{opacity:0}}
+.mini{position:absolute;left:50%;bottom:1rem;width:14rem;translate:-50%;opacity:.95}.odd .mini{left:auto;right:3rem;bottom:3rem;width:18rem;translate:none}.rank{position:absolute;left:1.5rem;top:1.5rem;margin:0;padding:1rem 1rem 1rem 3.5rem;background:var(--ink);border-radius:1.4rem;font-size:1.5rem}.rank li::marker{color:var(--sun)}
+#tel{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none}
+/* einde */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1.2rem}.tree{width:20rem;text-align:center}.tree .crew{display:flex;justify-content:center;flex-wrap:wrap}.tree .av{width:7rem;animation:hop .7s infinite;margin:0 -.3rem}.tree .blok{background:var(--c);border:.4rem solid var(--ink);border-radius:1.4rem 1.4rem 0 0;color:var(--ink);padding:1rem;font-size:1.7rem;font-weight:900}.tree .blok b{display:block;font:400 4rem "Lilita One"}
+#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}.gooi{position:fixed;bottom:-9rem;width:8rem;z-index:40;animation:gooi 2.600s cubic-bezier(.2,.7,.5,1) both;pointer-events:none}@keyframes gooi{45%{transform:translate(calc(var(--x)*.6),-62vh) rotate(calc(var(--r)*.6))}to{transform:translate(var(--x),20vh) rotate(var(--r))}}
+#pauze{position:fixed;inset:0;background:#14123ae6;color:#fff;display:grid;place-content:center;justify-items:center;gap:2rem;z-index:60;font-size:2rem}#pauze h1{font-size:8rem}[hidden]{display:none!important}
+
+/* ================= SPELER ================= */
+.sp body{background:var(--bg);user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
+#app{height:100%;overflow-y:auto;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));color:#fff}
+#app>*{width:100%;max-width:560px;margin-inline:auto}
+.sp h1{font-size:34px;text-align:center}.sp p{font-size:17px;text-align:center;margin:8px auto;line-height:1.4}
+.vul{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.sp input{width:100%;font:900 24px Nunito,sans-serif;text-align:center;border:4px solid var(--ink);border-radius:18px;padding:14px;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text}.sp input.kode{font:400 52px "Lilita One";letter-spacing:.2em;text-transform:uppercase;padding-left:.35em}
+.knop{display:block;width:100%;min-height:62px;padding:14px;border-radius:20px;background:var(--sun);color:var(--ink);font-size:24px;box-shadow:0 6px 0 var(--ink)}.knop:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}.knop:disabled{opacity:.45}.knop.wit{background:#fff;font-size:19px;min-height:52px}.knop.rood{background:var(--red)}
+.fout{background:var(--ink);border-radius:14px;padding:12px;font-size:16px!important}.fout:empty{display:none}
+.maak{display:grid;gap:10px;flex:1;grid-template-rows:auto minmax(110px,1fr) auto auto auto}.maak .kijk{display:grid;place-items:center;min-height:0;position:relative}.maak .kijk .av{height:100%;max-height:270px;width:auto}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.tabs button{font:900 13px Nunito;min-height:44px;border-radius:12px;background:#fff3;color:#fff;padding:0 2px}.tabs .aan{background:#fff;color:var(--ink)}
+.keus{display:flex;gap:8px;overflow-x:auto;padding:6px 4px;scrollbar-width:none}.keus button{flex:none;width:72px;height:80px;border-radius:16px;background:#fff;border:4px solid transparent;padding:5px;display:grid;place-items:center}.keus button.aan{border-color:var(--sun);box-shadow:0 0 0 3px var(--ink)}.keus .av{height:62px;width:auto}.keus i{width:46px;height:46px;border-radius:50%;border:3px solid var(--ink)}
+.dob{position:absolute;right:0;top:4px;width:auto;min-height:44px;font-size:17px!important;padding:8px 14px!important}
+.tl{display:grid;gap:10px}.tk{background:var(--c);color:var(--ink);border:4px solid var(--ink);border-radius:20px;padding:10px 14px;display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:76px}.tk.mij{box-shadow:0 0 0 4px var(--sun)}.tk b{font:400 21px "Lilita One";flex:1;overflow-wrap:anywhere}.tk .av{width:38px;margin-left:-8px}.tk span{display:flex}
+.nieuw{display:flex;gap:8px}.nieuw .knop{width:auto;padding:0 20px;min-height:58px}.nieuw input{font-size:18px;padding:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{min-height:48px;border-radius:14px;background:#fff3;color:#fff;font-size:18px}.seg .aan{background:#fff;color:var(--ink)}
+.wacht .av{width:min(46vw,200px);margin:auto;animation:hop 1s infinite}.wacht h1{font-size:32px}.wacht button.gooiav{background:none;padding:16px;display:block;margin:auto}
+.mcs{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px;min-height:240px}.mcs button{background:var(--k);color:var(--ink);border:4px solid var(--ink);border-radius:22px;font-size:clamp(18px,5vw,28px);padding:10px;overflow-wrap:anywhere;box-shadow:0 6px 0 var(--ink)}.mcs button small{display:block;font:400 30px "Lilita One";opacity:.55}.mcs.gekozen button{opacity:.3}.mcs.gekozen .aan{opacity:1;transform:translateY(4px);box-shadow:none}
+.vraag{font:400 21px/1.2 "Lilita One"!important;margin:4px 0 12px!important}
+.tb{height:12px;border-radius:9px;background:var(--ink);padding:3px;margin-bottom:12px!important;flex:none}.tb i{display:block;height:100%;border-radius:9px;background:var(--sun);width:100%}
+.typ{display:grid;gap:12px;align-content:start}.typ form{display:flex;gap:8px}.typ form .knop{width:auto;min-height:60px;padding:0 20px}.gev{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.gev span{background:var(--ok);color:var(--ink);font-weight:900;font-size:18px;border:3px solid var(--ink);border-radius:99px;padding:6px 16px;animation:pop .3s}.gev .leeg{background:#0002;border-style:dashed;border-color:#fff9;color:#fff}.log{min-height:28px;font-size:18px;text-align:center}.schud{animation:schud .35s}@keyframes schud{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pg div{background:#fff;color:var(--ink);border-radius:10px;padding:8px 2px;text-align:center;font:400 14px "Lilita One";overflow-wrap:anywhere}
+.res{border-radius:0}.res h1{font-size:54px}
+#pad{position:fixed;inset:0;background:var(--c);color:var(--ink);touch-action:none;display:grid;grid-template:auto minmax(0,1fr)/1fr 1fr;gap:10px;max-width:none!important;padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));z-index:5}
+#pad .kop{grid-column:1/3;display:flex;gap:10px;align-items:center;justify-content:space-between}#pad .kop b{font:400 26px "Lilita One"}#pad .kop button{background:var(--ink);color:#fff;border-radius:14px;min-height:44px;font-size:16px;padding:0 14px}
+#stuur{position:relative;align-self:end;justify-self:stretch;height:min(46vh,230px);border-radius:36px;background:var(--ink);overflow:hidden}#stuur:before,#stuur:after{content:"";position:absolute;top:50%;margin-top:-16px;border:16px solid transparent}#stuur:before{left:4px;border-right-color:#fff6}#stuur:after{right:4px;border-left-color:#fff6}
+#stuur i{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;background:#fff;border:8px solid var(--sun);pointer-events:none}
+#rechts{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;align-self:end;height:min(62vh,300px)}#rechts button{border:5px solid var(--ink);border-radius:30px;box-shadow:0 7px 0 var(--ink);touch-action:none}#rechts button.in{transform:translateY(6px);box-shadow:0 1px 0 var(--ink)}
+#gas{background:var(--ok);font-size:34px;grid-row:1/3;grid-column:2}#ding{background:#fff;font-size:15px;padding:4px}#ding svg{width:min(100%,86px)}#ding.leeg{opacity:.55}#rem{background:var(--red);font-size:18px}
+@media(orientation:portrait){#pad{grid-template:auto minmax(0,1fr) auto/1fr}#pad .kop{grid-column:1}#rechts{height:min(38vh,320px);align-self:center}#stuur{height:min(26vh,200px)}}
+#net{position:fixed;left:16px;right:16px;top:max(12px,env(safe-area-inset-top));background:var(--ink);color:#fff;border-radius:16px;padding:14px;text-align:center;z-index:20;font-size:16px}
+@media(orientation:landscape) and (max-height:480px){.maak{grid-template-columns:1fr 1.5fr;grid-template-rows:auto auto auto auto;max-width:none!important}.maak .kijk{grid-row:1/5}.mcs{min-height:150px}#app>*{max-width:760px}.sp h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){#stage:before,.lamp,.logo span,.av{animation:none!important}}
+/* bijgewerkt na test */
+.logo{font-family:"Lilita One",Nunito,sans-serif}
+.lob .team{animation:none}
+.desk .crew{height:6rem;margin-bottom:-.9rem}.desk .crew .av{width:5.8rem}#desks{height:13.5rem}
+#bot.stil svg{width:15rem}
+.race #top{display:none}
+.tel{font-size:16rem}.mini{bottom:auto;top:50%;translate:-50% -50%;width:8.5rem}.een .mini{top:auto;bottom:1rem;translate:-50%;width:15rem}.odd .mini{top:auto;translate:none;width:18rem}.alles .mini{display:none}
+.sp body{background:repeating-conic-gradient(from 0deg at 50% 42%,#fff0 0 12deg,#ffffff14 12deg 24deg) var(--bg)}
+.wacht .av{margin:0 auto}.wacht .gooiav{padding:22px}.wacht .av{width:min(54vw,34vh,240px)}
+.nieuw .knop,.typ form .knop{flex:none}
+@media(min-width:700px) and (min-height:700px){#app{zoom:1.35}#pad{zoom:.741}#pad button{font-size:26px}#gas{font-size:60px!important}#pad .kop b{font-size:38px}#stuur{height:min(40vh,300px)}#rechts{height:min(50vh,460px)}}
+.een .mini{top:1rem;bottom:auto}
+
+/* power-ups */
+.kv .ink{position:absolute;inset:0;background:radial-gradient(circle at 30% 35%,#1b1040 0 7rem,#0000 7.15rem),radial-gradient(circle at 38% 28%,#1b1040 0 4rem,#0000 4.15rem),radial-gradient(circle at 24% 46%,#1b1040 0 3.4rem,#0000 3.55rem),radial-gradient(circle at 66% 42%,#1b1040 0 8rem,#0000 8.15rem),radial-gradient(circle at 74% 30%,#1b1040 0 4rem,#0000 4.15rem),radial-gradient(circle at 60% 54%,#1b1040 0 4.4rem,#0000 4.550000000000001rem),radial-gradient(circle at 76% 54%,#1b1040 0 3rem,#0000 3.15rem),radial-gradient(circle at 48% 62%,#1b1040 0 6rem,#0000 6.15rem),radial-gradient(circle at 41% 70%,#1b1040 0 3.4rem,#0000 3.55rem),radial-gradient(circle at 50% 22%,#1b1040 0 4.6rem,#0000 4.75rem),radial-gradient(circle at 17% 28%,#1b1040 0 2rem,#0000 2.15rem),radial-gradient(circle at 86% 42%,#1b1040 0 2.2rem,#0000 2.35rem),radial-gradient(circle at 56% 76%,#1b1040 0 2.4rem,#0000 2.55rem),radial-gradient(circle at 28% 62%,#1b1040 0 2rem,#0000 2.15rem);opacity:0;transform:scale(.7);transition:opacity .9s,transform .9s;pointer-events:none}.kv .ink.on{opacity:.93;transform:none;transition:opacity .08s,transform .18s cubic-bezier(.2,1.8,.4,1)}
+.flits{position:absolute;inset:0;background:#fffbd0;pointer-events:none;animation:flits .85s both}@keyframes flits{0%{opacity:.75}to{opacity:0}}
+.pus{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;width:min(92rem,94vw)}.pus div{background:#fff;color:var(--ink);border:.35rem solid var(--ink);border-radius:1.4rem;padding:.8rem .8rem 1rem;display:grid;justify-items:center;align-content:start;text-align:center;animation:in .4s both;animation-delay:calc(var(--i)*.09s)}.pus svg{width:6.4rem}.pus b{font:400 1.9rem "Lilita One"}.pus span{font-size:1.35rem;line-height:1.2;font-weight:800}
+.een .kv:not(:only-child) .nm,.een .kv:not(:only-child) .lp{left:50%;right:auto;translate:-50%}.een .kv:not(:only-child) .lp{top:4.6rem}
+.mid .pl,.mid .nm{left:5.4rem}.mid .lp,.mid .it{right:5.4rem}
