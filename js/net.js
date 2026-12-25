@@ -28,16 +28,16 @@ function NetHost(code, onMsg, onStatus = () => {}) {
 
 /* Speler */
 function NetPlayer(code, id, hello, onMsg, onState) {
-  let peer, conn, ms = [], out = null, last = 0, dead = false, hi, startT = Date.now(), told = false, wait = 1500;
+  let peer, conn, ms = [], out = null, last = 0, dead = false, hi, startT = Date.now(), told = false, wait = 1500, direct = false;
   const wrap = m => ({ p: id, m });
-  const recv = (m, send, prio) => { if (dead) return; last = Date.now(); if (!out || prio > out.prio) out = { send, prio }; if (!told) { told = true; onState('ok'); } wait = 1500; onMsg(m); };
+  const recv = (m, send, prio) => { if (dead) return; last = Date.now(); if (!out || prio > out.prio) out = { send, prio }; if (prio === 2) direct = true; if (!told) { told = true; onState('ok'); } wait = 1500; onMsg(m); };
   const stop = () => { clearInterval(hi); try { peer && peer.destroy(); } catch {} ms.forEach(m => m.end(true)); ms = []; conn = null; out = null; };
   function start() {
     stop(); if (dead) return; startT = Date.now(); last = 0; told = false; let gone = false;
     peer = new window.Peer(NetCfg.peer); const P = peer;
     P.on('open', () => { if (P !== peer) return; const c = conn = P.connect(PRE + code, { reliable: true, serialization: 'json' }); const send = m => { if (c.open) c.send(wrap(m)); };
-      c.on('open', () => send(hello())); c.on('data', m => recv(m, send, 2)); });
-    P.on('error', e => { if (e.type === 'peer-unavailable') gone = true; });
+      c.on('open', () => send(hello())); c.on('data', m => recv(m, send, 2)); c.on('close', () => { if (P === peer && !dead && out && out.prio === 2) { onState('weg'); wait = 700; again(); } }); });
+    P.on('error', e => { if (e.type === 'peer-unavailable') { gone = true; if (direct && P === peer) setTimeout(() => { if (P === peer && !dead && !out) again(); }, 900); } });
     const viaMqtt = () => { if (dead || out || ms.length) return; ms = NetCfg.mqtt.map(u => { const m = mq(u), send = x => m.publish(TOP + code + '/up', JSON.stringify(wrap(x)));
       m.on('connect', () => m.subscribe(TOP + code + '/' + id, () => send(hello()))); m.on('message', (t, b) => { let d; try { d = JSON.parse(b.toString()); } catch { return; } recv(d, send, 1); }); m.on('error', () => {}); return m; }); };
     hi = setInterval(() => { const n = Date.now();

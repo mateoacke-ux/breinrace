@@ -141,7 +141,7 @@ const FG = i => i < 10 ? 0 : i < 20 || i === 29 ? 1 : i < 24 || i === 30 ? 2 : 3
 async function rLamp() {
   await intro(2, 'Zaklamp', 'Schijn met je vinger op de donkere foto. Wat zie je? Je mag maar één keer kiezen!');
   Snd.music('denk'); VRAGEN.foto = window.FOTOS; const Q = draw('foto', kort() ? 5 : 7), T = 30; let nr = 0;
-  for (const f of Q) { nr++; const ix = window.FOTOS.indexOf(f), im = new Image(); im.src = '../media/' + f[0]; await Promise.race([im.decode().catch(() => {}), new Promise(r => setTimeout(r, 6000))]);
+  for (const f of Q) { nr++; const ix = window.FOTOS.indexOf(f), im = new Image(); im.src = '../../media/' + f[0]; await Promise.race([im.decode().catch(() => {}), new Promise(r => setTimeout(r, 6000))]);
     const opts = shuffle([f[1], ...shuffle(window.FOTOS.filter((x, i) => i !== ix && FG(i) === FG(ix))).slice(0, 3).map(x => x[1])]), good = opts.indexOf(f[1]);
     screen(`<span class="dub">Foto ${nr} van ${Q.length}</span><canvas class="foto" width="1280" height="720"></canvas>${KLOK}<div class="ant"></div>`); const g = $('.foto').getContext('2d'), m = document.createElement('canvas'); m.width = 1280; m.height = 720; const q = m.getContext('2d'), L = {}; let open = 0, live = true, f1 = 1;
     G.on.lamp = (p, d) => { const l = L[p.id] ||= { x: .5, y: .5, X: .5, Y: .5 }; l.X = clamp(+d.x || 0, 0, 1); l.Y = clamp(+d.y || 0, 0, 1); };
