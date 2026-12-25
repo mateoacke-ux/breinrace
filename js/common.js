@@ -147,3 +147,6 @@ const Snd = {
   },
   duck(on) { if (this.mus) this.mus.gain.linearRampToValueAtTime(on ? .07 : .22, this.ctx.currentTime + .2); }
 };
+// iPhone en iPad: geluid ook als de stille knop aanstaat, en weer aan na een telefoontje of een ander tabblad
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+for (const e of ['pointerdown', 'touchend', 'keydown']) addEventListener(e, () => { if (Snd.ctx && Snd.ctx.state !== 'running' && !(typeof paused !== 'undefined' && paused)) Snd.ctx.resume(); }, { passive: true });
