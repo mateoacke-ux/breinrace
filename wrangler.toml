@@ -1,0 +1,13 @@
+# Cloudflare publiceert hiermee de Whoop-connector, niet de quiz.
+# De quiz draait op GitHub Pages.
+name = "breinrace"
+main = "whoop/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Cloudflare maakt deze opslag zelf aan bij het publiceren.
+[[kv_namespaces]]
+binding = "WHOOP_KV"
+
+# Leeg blok: nodig voor de testbuilds van Cloudflare bij pull requests.
+[previews]
