@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whoop verbinden met Claude</title>
+<style>
+:root{color-scheme:light dark}
+body{font:17px/1.5 system-ui,sans-serif;max-width:34rem;margin:8vh auto;padding:0 1.25rem}
+h1{font-size:1.6rem}li{margin:.9rem 0}
+.knop{display:inline-block;background:#0b6b4f;color:#fff;padding:.7rem 1.1rem;border-radius:6px;font-weight:600;text-decoration:none;margin:.4rem 0}
+code{overflow-wrap:anywhere}
+</style>
+<h1>Whoop verbinden met Claude</h1>
+<ol>
+  <li>Zet de connector in je eigen, gratis Cloudflare-account.<br>
+    <a class="knop" href="https://deploy.workers.cloudflare.com/?url=https://github.com/mateoacke-ux/breinrace/tree/main/whoop">Zet op Cloudflare</a></li>
+  <li>Open de link die je van Cloudflare krijgt, zoals <code>https://whoop.jouw-naam.workers.dev</code>. Kopieer daar de Redirect URL.</li>
+  <li>Maak een app op <a href="https://developer-dashboard.whoop.com">developer-dashboard.whoop.com</a>. Vink alle leesrechten aan en plak de Redirect URL.</li>
+  <li>Vul op je eigen Cloudflare-link de Client ID, het Client Secret en een zelfgekozen toegangscode in.</li>
+  <li>Voeg in Claude, bij Instellingen → Connectors, je link toe met <code>/mcp</code> erachter.</li>
+</ol>
+<p>Lukt de knop niet? Volg dan de <a href="https://github.com/mateoacke-ux/breinrace/blob/main/whoop/HANDLEIDING.md">handleiding</a>.</p>
+</html>

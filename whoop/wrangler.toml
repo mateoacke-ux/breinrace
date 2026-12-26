@@ -1,0 +1,8 @@
+name = "whoop"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Cloudflare maakt deze opslag zelf aan bij het publiceren.
+[[kv_namespaces]]
+binding = "WHOOP_KV"
