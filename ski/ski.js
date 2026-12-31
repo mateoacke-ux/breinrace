@@ -56,6 +56,8 @@ function readMoments() {
     moments = asMoments(list);
   } catch { say('Deze link is niet compleet. Kopieer hem opnieuw uit de chat.', true); }
 }
+// Een video uit een zip wordt pas uitgepakt als hij nodig is, zodat er steeds maar één in het geheugen zit.
+const real = f => f.load ? f.load() : f;
 // Eerst exact, anders op naam: de iPhone kan een video opnieuw omzetten, waardoor de grootte verandert.
 function fileFor(m) {
   if (files.has(m.id)) return files.get(m.id);
@@ -117,7 +119,7 @@ function place(g, p, x, y, W, H, cover) {
 async function render(list, tall) {
   const m = await lib(); let W = 1080, H = 1920;
   if (!tall) {
-    const o = await open(fileFor(list[0])), k = Math.min(1, 1920 / Math.max(o.v.displayWidth, o.v.displayHeight));
+    const o = await open(await real(fileFor(list[0]))), k = Math.min(1, 1920 / Math.max(o.v.displayWidth, o.v.displayHeight));
     W = Math.round(o.v.displayWidth * k / 2) * 2; H = Math.round(o.v.displayHeight * k / 2) * 2; o.input.dispose?.();
   }
   const vc = await m.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width: W, height: H, bitrate: 9e6 });
@@ -130,7 +132,7 @@ async function render(list, tall) {
   await out.start();
   let frame = 0;
   for (const [n, q] of list.entries()) {
-    const f = fileFor(q), { input, v, a, dur } = await open(f);
+    const f = await real(fileFor(q)), { input, v, a, dur } = await open(f);
     try {
       const s = Math.min(q.start, Math.max(0, dur - 0.1)), e = Math.min(dur, q.end), N = Math.max(1, Math.round((e - s) * 30));
       if (as) {
@@ -180,11 +182,11 @@ async function send(id, f, dur, list) {
 }
 const scan = () => work(async () => {
   const m = await lib(), bad = [], todo = [...files].filter(([id]) => !box || !sent.has(id)); let done = 0; sheets = [];
-  for (const [n, [id, f]] of todo.entries()) {
+  for (const [n, [id, chosen]] of todo.entries()) {
     say(`Video ${n + 1} van ${todo.length} wordt bekeken${box ? ' en naar Claude gestuurd' : ''}. Blijf op deze pagina.`);
     let o; const mine = [];
     try {
-      o = await open(f); const { v, dur } = o, max = dur > 180 ? 300 : 40, step = Math.max(dur > 180 ? 2 : 1.5, dur / max), times = [];
+      const f = await real(chosen); o = await open(f); const { v, dur } = o, max = dur > 180 ? 300 : 40, step = Math.max(dur > 180 ? 2 : 1.5, dur / max), times = [];
       for (let t = step / 2; t < dur && times.length < max; t += step) times.push(t);
       if (!times.length) times.push(0);
       const wide = v.displayWidth > v.displayHeight, W = wide ? 320 : 240, H = Math.round(W * v.displayHeight / v.displayWidth), cols = wide ? 4 : 5;
@@ -231,7 +233,7 @@ function draw() {
     $('hoe').textContent = online ? `Claude heeft nu overzichten van ${sent.size} video's. Nieuwe video's worden vanzelf opgestuurd zodra je ze kiest.` : 'Verbinding maken…';
     $('scan').textContent = 'Stuur naar Claude'; $('wis').hidden = !online || !sent.size; $('wis').disabled = busy;
   }
-  $('files').disabled = busy; $('scan').disabled = busy || !files.size || !!box && !nieuw; $('deel').hidden = !sheets.length; $('deel').disabled = busy;
+  $('files').disabled = $('zips').disabled = busy; $('scan').disabled = busy || !files.size || !!box && !nieuw; $('deel').hidden = !sheets.length; $('deel').disabled = busy;
   $('film').hidden = !moments.length; $('all').disabled = busy || !ok.length;
   $('need').textContent = ok.length === moments.length ? `Alle ${moments.length} momenten zijn klaar om te knippen.` : `${ok.length} van de ${moments.length} momenten gevonden in de gekozen video's.`;
   $('lijst').replaceChildren(...moments.map((q, n) => {
@@ -244,9 +246,7 @@ function draw() {
 let wait;
 $('files').addEventListener('click', () => { clearTimeout(wait); say('Kies je video\'s en tik op "Voeg toe". Daarna maakt je iPhone ze klaar. Dat kan minuten duren; je ziet dan nog niets gebeuren.'); });
 $('files').addEventListener('cancel', () => say('Er is niets gekozen.'));
-$('files').addEventListener('change', e => {
-  const l = [...e.target.files].filter(f => f.size && (/^video\//.test(f.type) || /\.(mov|mp4|m4v|webm)$/i.test(f.name)));
-  e.target.value = '';
+function add(l) {
   if (!l.length) return say('Daar zat geen video bij.', true);
   for (const f of l) files.set(idOf(f), f);
   const n = moments.filter(fileFor).length;
@@ -254,6 +254,26 @@ $('files').addEventListener('change', e => {
   draw();
   if (box && [...files.keys()].some(id => !sent.has(id))) return scan();
   if (n) $('film').scrollIntoView({ behavior: 'smooth' });
+}
+$('files').addEventListener('change', e => {
+  const l = [...e.target.files].filter(f => f.size && (/^video\//.test(f.type) || /\.(mov|mp4|m4v|webm)$/i.test(f.name)));
+  e.target.value = '';
+  add(l);
+});
+$('zips').addEventListener('click', () => say('Kies je zip-bestand in Bestanden. Een grote zip kan even duren.'));
+$('zips').addEventListener('cancel', () => say('Er is niets gekozen.'));
+$('zips').addEventListener('change', async e => {
+  const zips = [...e.target.files], found = [], bad = []; e.target.value = '';
+  await work(async () => {
+    const { videosFromZip } = await import('./zip.js');
+    for (const z of zips) {
+      say(`${z.name} wordt gelezen…`);
+      try { found.push(...await videosFromZip(z)); } catch (x) { console.error(x); bad.push(`${z.name}: ${x?.message || x}`); }
+    }
+  });
+  if (bad.length && !found.length) return say('Dat lukte niet. ' + bad.join('. ') + '.', true);
+  if (bad.length) alert('Niet alles is gelukt. ' + bad.join('. ') + '.');
+  add(found);
 });
 $('all').onclick = () => cut(moments.filter(fileFor), true, 'ski-highlights.mp4');
 $('save').onclick = () => give([result]);
