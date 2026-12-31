@@ -1,4 +1,5 @@
-// Ski-momenten kiezer. Alles gebeurt op het toestel zelf; er wordt niets geüpload.
+// Ski-momenten kiezer. Knippen gebeurt op het toestel zelf; video's worden nooit geüpload.
+// Met een code in de link (#k=...) gaan alleen overzichtsplaatjes naar het doorgeefluik (whoop/ski.js).
 // De momenten staan in de link achter het #-teken en komen dus nooit op de server:
 // base64url van JSON [[id, naamcode, begin, eind, titel], ...]
 const $ = i => document.getElementById(i);
@@ -10,18 +11,49 @@ const hash = t => { let h = 5381; for (const c of t) h = (h * 33 ^ c.charCodeAt(
 const idOf = f => 'v' + hash(f.name + '|' + f.size) + f.size.toString(36);
 
 const files = new Map();
-let moments = [], busy = false, result = null, sheets = [], MB;
+const API = 'https://breinrace.mateoacke.workers.dev/ski/';
+const sent = new Set();
+let moments = [], busy = false, result = null, sheets = [], MB, box = '', online = false;
 const lib = async () => MB ??= await import('./mediabunny.mjs');
+
+async function api(path, opt = {}) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 90000);
+  try {
+    const r = await fetch(API + path, { ...opt, signal: stop.signal, headers: { 'X-Ski-Code': box } });
+    if (!r.ok) throw Object.assign(Error(r.status === 401 ? 'de code in je link klopt niet' : `versturen lukte niet (${r.status})`), { status: r.status });
+    return r;
+  } finally { clearTimeout(t); }
+}
+const asMoments = list => list.filter(m => Array.isArray(m) && m[2] >= 0 && m[3] > m[2] && m[3] - m[2] <= 60)
+  .map(([id, naam, start, end, titel]) => ({ id: String(id), naam: String(naam), start, end, titel: String(titel) }));
+
+// Haalt op wat Claude heeft gekozen en welke video's al bekeken zijn.
+async function sync(all) {
+  if (!box || busy || document.hidden) return;
+  const d = await (await api('momenten')).json();
+  for (const id of d.gezien) sent.add(id);
+  if (all) for (const v of (await (await api('lijst')).json()).videos) sent.add(v.id);
+  online = true;
+  const next = asMoments(d.momenten);
+  if (JSON.stringify(next) !== JSON.stringify(moments)) {
+    const had = moments.length; moments = next;
+    if (had && !busy) say('Claude heeft nieuwe momenten gekozen.');
+  }
+  draw();
+}
 
 function readMoments() {
   let code = location.hash.slice(1);
+  try {
+    if (code.startsWith('k=')) { box = code.slice(2); localStorage.setItem('ski-code', box); return; }
+    if (!code && (box = localStorage.getItem('ski-code') || '')) return;
+  } catch { if (code.startsWith('k=')) { box = code.slice(2); return; } }
   try { if (code) localStorage.setItem('ski-momenten', code); else code = localStorage.getItem('ski-momenten') || ''; } catch { /* privémodus */ }
   if (!code) return;
   try {
     const raw = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
     const list = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
-    moments = list.filter(m => Array.isArray(m) && m[2] >= 0 && m[3] > m[2] && m[3] - m[2] <= 60)
-      .map(([id, naam, start, end, titel]) => ({ id: String(id), naam: String(naam), start, end, titel: String(titel) }));
+    moments = asMoments(list);
   } catch { say('Deze link is niet compleet. Kopieer hem opnieuw uit de chat.', true); }
 }
 // Eerst exact, anders op naam: de iPhone kan een video opnieuw omzetten, waardoor de grootte verandert.
@@ -138,10 +170,18 @@ const cut = (list, tall, name) => work(async () => {
 });
 
 const LOOK = 20;
+const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(f); });
+async function send(id, f, dur, list) {
+  const body = JSON.stringify({ naam: f.name, code: hash(f.name), duur: dur, plaatjes: await Promise.all(list.map(b64)) });
+  for (let i = 0; ; i++) {
+    try { await api(`video/${id}?naam=${encodeURIComponent(f.name)}&duur=${dur.toFixed(1)}`, { method: 'PUT', body }); return; }
+    catch (e) { if (i === 2 || e.status === 401 || e.status === 413) throw e; await new Promise(r => setTimeout(r, 2000 * (i + 1))); }
+  }
+}
 const scan = () => work(async () => {
-  const m = await lib(), bad = []; sheets = [];
-  for (const [n, [id, f]] of [...files].entries()) {
-    say(`Video ${n + 1} van ${files.size} wordt bekeken…`);
+  const m = await lib(), bad = [], todo = [...files].filter(([id]) => !box || !sent.has(id)); let done = 0; sheets = [];
+  for (const [n, [id, f]] of todo.entries()) {
+    say(`Video ${n + 1} van ${todo.length} wordt bekeken${box ? ' en naar Claude gestuurd' : ''}. Blijf op deze pagina.`);
     let o; const mine = [];
     try {
       o = await open(f); const { v, dur } = o, max = dur > 180 ? 300 : 40, step = Math.max(dur > 180 ? 2 : 1.5, dur / max), times = [];
@@ -158,16 +198,20 @@ const scan = () => work(async () => {
         }
         if (p) place(g, p, x, y, W, H);
         g.fillStyle = '#000'; g.fillRect(x, y, 74, 28); g.fillStyle = '#fff'; g.font = 'bold 20px sans-serif'; g.fillText(times[i].toFixed(1), x + 6, y + 21);
-        i++; $('bar').value = (n + i / times.length) / files.size;
+        i++; $('bar').value = (n + i / times.length) / todo.length;
         if (k === LOOK - 1 || i === times.length) {
           const b = await new Promise(r => sheet.toBlob(r, 'image/jpeg', 0.75)); if (!b) throw Error('plaatje maken mislukte');
           mine.push(new File([b], `ski-${String(n + 1).padStart(2, '0')}-${mine.length + 1}.jpg`, { type: 'image/jpeg' })); sheet.width = 0;
         }
       }
-      sheets.push(...mine);
-    } catch (e) { console.error(e); bad.push(`video ${n + 1} (${e?.message || e})`); } finally { o?.input.dispose?.(); }
+      if (box) { await send(id, f, dur, mine); sent.add(id); done++; } else sheets.push(...mine);
+    } catch (e) {
+      console.error(e); bad.push(`video ${n + 1} (${e?.message || e})`);
+      if (e?.status === 401) throw e;
+    } finally { o?.input.dispose?.(); }
   }
-  say(`${sheets.length} plaatjes klaar. Tik op "Deel de plaatjes".` + (bad.length ? ' Niet gelukt: ' + bad.join(', ') : ''), bad.length);
+  if (box) say(`${done} van de ${todo.length} video's zijn bij Claude. ` + (bad.length ? 'Niet gelukt: ' + bad.join(', ') + '. Tik op "Stuur naar Claude" om die opnieuw te proberen.' : 'Kies er nog meer, of typ "klaar" in de chat.'), bad.length);
+  else say(`${sheets.length} plaatjes klaar. Tik op "Deel de plaatjes".` + (bad.length ? ' Niet gelukt: ' + bad.join(', ') : ''), bad.length);
 });
 
 // Delen op de telefoon; op een computer gewoon downloaden.
@@ -181,7 +225,13 @@ function draw() {
   $('uitleg').textContent = moments.length
     ? 'Kies dezelfde skivideo\'s als eerst. Je mag er veel tegelijk kiezen, ook als je niet meer weet welke het waren.'
     : 'Kies je skivideo\'s uit Foto\'s. Je mag er veel tegelijk kiezen. Je iPhone maakt ze eerst klaar, en dat kan een paar minuten duren.';
-  $('files').disabled = busy; $('scan').disabled = busy || !files.size; $('deel').hidden = !sheets.length; $('deel').disabled = busy;
+  const nieuw = [...files.keys()].filter(id => !sent.has(id)).length;
+  if (box) {
+    $('privacy').textContent = "Je video's blijven op je telefoon. Alleen kleine overzichtsplaatjes gaan naar Claude. Die worden na 30 dagen vanzelf gewist.";
+    $('hoe').textContent = online ? `Claude heeft nu overzichten van ${sent.size} video's. Nieuwe video's worden vanzelf opgestuurd zodra je ze kiest.` : 'Verbinding maken…';
+    $('scan').textContent = 'Stuur naar Claude'; $('wis').hidden = !online || !sent.size; $('wis').disabled = busy;
+  }
+  $('files').disabled = busy; $('scan').disabled = busy || !files.size || !!box && !nieuw; $('deel').hidden = !sheets.length; $('deel').disabled = busy;
   $('film').hidden = !moments.length; $('all').disabled = busy || !ok.length;
   $('need').textContent = ok.length === moments.length ? `Alle ${moments.length} momenten zijn klaar om te knippen.` : `${ok.length} van de ${moments.length} momenten gevonden in de gekozen video's.`;
   $('lijst').replaceChildren(...moments.map((q, n) => {
@@ -200,12 +250,23 @@ $('files').addEventListener('change', e => {
   if (!l.length) return say('Daar zat geen video bij.', true);
   for (const f of l) files.set(idOf(f), f);
   const n = moments.filter(fileFor).length;
-  say(`${files.size} video's gekozen.` + (moments.length ? (n ? ` ${n} momenten gevonden. Tik op "Maak één highlightfilmpje".` : ' Geen van de momenten zit hierin. Kies er nog meer.') : ' Tik op "Maak overzichten".'));
-  draw(); if (n) $('film').scrollIntoView({ behavior: 'smooth' });
+  say(`${files.size} video's gekozen.` + (moments.length ? (n ? ` ${n} momenten gevonden. Tik op "Maak één highlightfilmpje".` : ' Geen van de momenten zit hierin. Kies er nog meer.') : box ? '' : ' Tik op "Maak overzichten".'));
+  draw();
+  if (box && [...files.keys()].some(id => !sent.has(id))) return scan();
+  if (n) $('film').scrollIntoView({ behavior: 'smooth' });
 });
 $('all').onclick = () => cut(moments.filter(fileFor), true, 'ski-highlights.mp4');
 $('save').onclick = () => give([result]);
 $('scan').onclick = scan;
 $('deel').onclick = () => give(sheets);
+$('wis').onclick = () => confirm('Alle opgestuurde plaatjes wissen?') && work(async () => {
+  const { videos } = await (await api('lijst')).json();
+  for (const [i, v] of videos.entries()) { await api('video/' + v.id, { method: 'DELETE' }); sent.delete(v.id); $('bar').value = i / videos.length; }
+  say(`${videos.length} opgestuurde overzichten gewist.`);
+});
 addEventListener('hashchange', () => location.reload());
 readMoments(); draw();
+if (box) {
+  const poll = all => sync(all).catch(e => { console.error(e); if (!online) $('hoe').textContent = 'Geen verbinding met Claude: ' + (e?.message || e); });
+  poll(true); setInterval(poll, 20000); document.addEventListener('visibilitychange', () => poll());
+}

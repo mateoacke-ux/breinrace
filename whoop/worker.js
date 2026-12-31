@@ -12,9 +12,12 @@ const DAG = 86400;
 const MAX_DAGEN = 90;
 const PROTOCOLLEN = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
+import { ski } from "./ski.js";
+
 export default {
   async fetch(request, env) {
     try {
+      if (new URL(request.url).pathname.startsWith("/ski/")) return await ski(request, env);
       return await route(request, env);
     } catch (e) {
       console.error(e && e.stack ? e.stack : e);
