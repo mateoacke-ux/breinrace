@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Ski-momenten kiezer</title>
+<meta name="description" content="Knip de beste momenten uit je skivideo's. Je video's blijven op je eigen toestel.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a2140);--ink:light-dark(#0b2a4f,#f2f8ff);--soft:light-dark(#dcecfa,#143561);--hot:#d9400b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Avenir Next",system-ui,sans-serif;overflow-x:clip}
+#lijst li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#lijst li div{flex:1 1 180px}#lijst p{margin:0}
+header{background:#1769b5;color:#fff}
+header svg{display:block;width:100%;height:clamp(170px,34vw,320px)}
+header div{padding:22px max(5vw,16px) 0}
+h1,h2{font-family:"Avenir Next Condensed","Arial Narrow",Impact,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,8vw,52px)}h2{font-size:30px;margin-bottom:8px}
+header p{margin:6px 0;max-width:24em}
+main{max-width:900px;margin:auto;padding:8px max(5vw,16px) 60px}
+section{padding:24px 0;border-bottom:2px solid var(--soft)}
+section:last-child{border:0}p{margin:0 0 14px;max-width:62ch}
+button,.pick{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:0;border-radius:10px;background:var(--hot);color:#fff;font:600 17px "Avenir Next",system-ui,sans-serif;cursor:pointer;margin:0 8px 8px 0}
+button.alt{background:var(--soft);color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+:focus-visible,.pick:focus-within{outline:3px solid #f5b301;outline-offset:2px}
+.pick{position:relative}.pick input{position:absolute;inset:0;opacity:0;font-size:16px;width:100%;cursor:pointer}
+progress{width:100%;height:14px;accent-color:var(--hot)}
+ul{list-style:none;margin:0;padding:0}li{padding:12px 0;border-top:1px solid var(--soft);overflow-wrap:anywhere}
+li b{display:block}li small{font-size:15px}
+[hidden]{display:none!important}.err{color:light-dark(#b3200a,#ffb39e)}
+video{display:block;width:100%;max-height:60vh;background:#000;border-radius:10px;margin:8px 0 12px}
+</style></head><body>
+<header><div><h1>Ski-momenten kiezer</h1><p>Al je video's erin, de beste stukken eruit.</p></div><svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path fill="#5d9fdb" d="M0 230 130 130l90 70 150-120 130 110 120-80 180 130v120H0z"/>
+<path fill="#c6e0f6" d="M0 290C160 250 260 210 420 200S700 120 800 90v270H0z"/>
+<path fill="#fff" d="M0 330C200 310 330 270 480 240S720 180 800 150v210H0z"/>
+<path fill="none" stroke="#a9cdec" stroke-width="4" d="M800 176C700 200 690 236 600 242s-90 30-170 38"/>
+<g transform="translate(428 262) rotate(-14)"><path stroke="#0b2a4f" stroke-width="5" stroke-linecap="round" d="M-40 14h72M-34 21h72"/><path fill="none" stroke="#0b2a4f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M0 12-10-6 6-18"/><path fill="none" stroke="#f0540f" stroke-width="15" stroke-linecap="round" d="M6-20-8-44"/><path fill="none" stroke="#f0540f" stroke-width="7" stroke-linecap="round" d="M-7-41-24-28"/><path stroke="#0b2a4f" stroke-width="3" d="M-24-28 16 2"/><circle cx="-14" cy="-58" r="10" fill="#0b2a4f"/><path stroke="#f5b301" stroke-width="5" d="M-24-59h10"/></g>
+</svg></header>
+<main>
+<section><h2>Video's kiezen</h2>
+<p id="uitleg"></p>
+<label class="pick"><span>Kies video's</span><input id="files" type="file" accept="video/*,.mov,.mp4" multiple></label>
+<p id="status" role="status">Klaar om te beginnen.</p><progress id="bar" max="1" value="0" hidden aria-label="Voortgang"></progress>
+<p><small>Je video's blijven op je telefoon. Deze site stuurt niets op en bewaart geen video's.</small></p></section>
+<section id="film" hidden><h2>Beste momenten</h2><p id="need"></p>
+<button id="all">Maak één highlightfilmpje</button>
+<div id="out" hidden><video id="play" controls playsinline></video><button id="save">Bewaar op telefoon</button></div>
+<ul id="lijst"></ul></section>
+<section><h2>Claude laten kiezen</h2>
+<p>Maak kleine overzichtsplaatjes van de gekozen video's en stuur die in de chat met Claude. Je krijgt dan een link terug met de beste momenten.</p>
+<button id="scan" class="alt">Maak overzichten</button><button id="deel" hidden>Deel de plaatjes</button></section>
+</main>
+<script type="module" src="ski.js"></script>
+</body></html>
